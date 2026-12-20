@@ -1,0 +1,52 @@
+[
+ {
+  "path": "setup/torch-2.10.0+cu128-cp312-cp312-win_amd64.whl",
+  "size": 2867409626,
+  "sha256": "fbde8f6a9ec8c76979a0d14df21c10b9e5cab6f0d106a73ca73e2179bc597cae",
+  "urls": [
+   "https://download.pytorch.org/whl/cu128/torch-2.10.0%2Bcu128-cp312-cp312-win_amd64.whl",
+   "https://mirror.sjtu.edu.cn/pytorch-wheels/cu128/torch-2.10.0%2Bcu128-cp312-cp312-win_amd64.whl",
+   "https://mirrors.aliyun.com/pytorch-wheels/cu128/torch-2.10.0%2Bcu128-cp312-cp312-win_amd64.whl"
+  ]
+ },
+ {
+  "path": "setup/torchaudio-2.10.0+cu128-cp312-cp312-win_amd64.whl",
+  "size": 1952021,
+  "sha256": "9a890dfbc7a3301f5ce7930f3ce452841f0c34e51686609628e99ed52c5cc775",
+  "urls": [
+   "https://download.pytorch.org/whl/cu128/torchaudio-2.10.0%2Bcu128-cp312-cp312-win_amd64.whl",
+   "https://mirror.sjtu.edu.cn/pytorch-wheels/cu128/torchaudio-2.10.0%2Bcu128-cp312-cp312-win_amd64.whl",
+   "https://mirrors.aliyun.com/pytorch-wheels/cu128/torchaudio-2.10.0%2Bcu128-cp312-cp312-win_amd64.whl"
+  ]
+ },
+ {
+  "path": "models/Qwen3-ASR-1.7B/model-00001-of-00002.safetensors",
+  "size": 4220320824,
+  "sha256": "a4cd1f1a04d90b757dc7f7dd26254e69a013b19e80efe590a83c6a3bde8608d6",
+  "urls": [
+   "https://www.modelscope.cn/models/Qwen/Qwen3-ASR-1.7B/resolve/d69410f1c275f2b0fa60cbb9960edfcdb0ae0aec/model-00001-of-00002.safetensors",
+   "https://huggingface.co/Qwen/Qwen3-ASR-1.7B/resolve/main/model-00001-of-00002.safetensors",
+   "https://hf-mirror.com/Qwen/Qwen3-ASR-1.7B/resolve/main/model-00001-of-00002.safetensors"
+  ]
+ },
+ {
+  "path": "models/Qwen3-ASR-1.7B/model-00002-of-00002.safetensors",
+  "size": 478200688,
+  "sha256": "6e0b9d9e09e2e0238e7ef3cc8a484ab387e91b90f1900bedf88bc92d7929ccfc",
+  "urls": [
+   "https://www.modelscope.cn/models/Qwen/Qwen3-ASR-1.7B/resolve/d69410f1c275f2b0fa60cbb9960edfcdb0ae0aec/model-00002-of-00002.safetensors",
+   "https://huggingface.co/Qwen/Qwen3-ASR-1.7B/resolve/main/model-00002-of-00002.safetensors",
+   "https://hf-mirror.com/Qwen/Qwen3-ASR-1.7B/resolve/main/model-00002-of-00002.safetensors"
+  ]
+ },
+ {
+  "path": "models/Qwen3-ForcedAligner-0.6B/model.safetensors",
+  "size": 1835544544,
+  "sha256": "47831d0e82f96b20e9034dba01a075ee06436654719f6a68289e49f1b65ce0e7",
+  "urls": [
+   "https://www.modelscope.cn/models/Qwen/Qwen3-ForcedAligner-0.6B/resolve/6f4d7c9606feb7adf282c9e4b139f28e8695d867/model.safetensors",
+   "https://huggingface.co/Qwen/Qwen3-ForcedAligner-0.6B/resolve/main/model.safetensors",
+   "https://hf-mirror.com/Qwen/Qwen3-ForcedAligner-0.6B/resolve/main/model.safetensors"
+  ]
+ }
+]

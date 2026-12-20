@@ -1,0 +1,14 @@
+# Only the program and the source of the installer are published. Models, settings, history and results stay on this computer.
+/*
+!/.gitignore
+!/README.md
+!/app/
+!/_setup/
+/_setup/*
+!/_setup/installer/
+/_setup/installer/build/
+/_setup/installer/dist/
+/_setup/installer/wheels/
+/app/gui.py
+__pycache__/
+*.log

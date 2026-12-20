@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>课堂视频转文字</title>
+<style>
+:root{
+  --bg:#F7F6F2; --card:#FFFFFF; --ink:#1D2421; --ink2:#5F6B65; --line:#E3E1D9; --line2:#CFCDC3;
+  --green:#1F5C4A; --green-h:#174839; --on:#FFFFFF; --tint:#E7F0EB; --tint-ink:#1F5C4A; --track:#E6E4DC;
+  --warn:#FBF3DD; --warn-ink:#73520A; --bad:#FBEAE7; --bad-ink:#9A3324; --veil:rgba(29,36,33,.34);
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#151917; --card:#1D2220; --ink:#E8ECE9; --ink2:#9DA8A2; --line:#2B322F; --line2:#3E4743;
+  --green:#2E7A63; --green-h:#378B72; --on:#FFFFFF; --tint:#1F302A; --tint-ink:#8CCDB6; --track:#2B322F;
+  --warn:#332B17; --warn-ink:#E6C77A; --bad:#3A211D; --bad-ink:#F0A899; --veil:rgba(0,0,0,.55);
+}}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.6 "Segoe UI Variable Text","Microsoft YaHei UI","Microsoft YaHei",sans-serif;
+  display:flex;flex-direction:column;overflow:hidden;user-select:none;-webkit-font-smoothing:antialiased}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:0;padding:0}
+svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none;display:block}
+:focus-visible{outline:2px solid var(--green);outline-offset:2px}
+h1{font-size:26px;line-height:1.3;font-weight:600;margin:0;letter-spacing:.01em}
+p{margin:0}
+.sub{color:var(--ink2);font-size:13.5px}
+.num{font-variant-numeric:tabular-nums}
+header{display:flex;align-items:center;justify-content:space-between;height:56px;padding:0 20px;flex:none}
+.nav{display:flex;gap:4px}
+.ghost{display:inline-flex;align-items:center;gap:7px;height:34px;padding:0 12px;border-radius:8px;color:var(--ink2);font-size:14px;transition:background .15s,color .15s}
+.ghost:hover{background:var(--track);color:var(--ink)}
+.ghost[aria-current=true]{color:var(--ink);background:var(--track)}
+main{flex:1;overflow-y:auto;padding:8px 32px 32px;scrollbar-gutter:stable both-edges}
+.page{max-width:680px;margin:0 auto;animation:in .2s ease-out}
+@keyframes in{from{opacity:0;transform:translateY(4px)}}
+footer{flex:none;border-top:1px solid var(--line);padding:14px 42px}
+footer>div{max-width:680px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:20px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:38px;padding:0 16px;border-radius:10px;border:1px solid var(--line2);
+  background:var(--card);font-size:14px;white-space:nowrap;transition:background .15s,border-color .15s,transform .1s}
+.btn:hover{border-color:var(--ink2)}
+.btn:active{transform:scale(.985)}
+.btn.main{background:var(--green);border-color:var(--green);color:var(--on);font-weight:600}
+.btn.main:hover{background:var(--green-h);border-color:var(--green-h)}
+.btn.big{height:46px;padding:0 30px;font-size:16px;border-radius:12px}
+.btn.bad{color:var(--bad-ink)}
+.icon{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:8px;color:var(--ink2);flex:none}
+.icon:hover{background:var(--track);color:var(--ink)}
+.drop{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;width:100%;margin-top:20px;padding:54px 20px;border:1.5px dashed var(--line2);
+  border-radius:16px;background:var(--card);text-align:center;transition:border-color .15s,background .15s,padding .2s}
+.drop svg{width:34px;height:34px;color:var(--green);stroke-width:1.4;margin-bottom:8px}
+@media (prefers-color-scheme:dark){.drop svg{color:var(--tint-ink)}}
+.drop b{font-size:17px;font-weight:600}
+.drop:hover,.over .drop{border-color:var(--green);background:var(--tint)}
+.drop.small{flex-direction:row;gap:10px;padding:13px 20px;border-radius:12px;background:transparent}
+.drop.small svg{width:18px;height:18px;margin:0}
+.drop.small b{font-size:14px;font-weight:400}
+.list{display:flex;flex-direction:column;gap:10px;margin-top:20px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.row{display:flex;align-items:center;gap:14px}
+.grow{flex:1;min-width:0}
+.name{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.thumb{width:96px;height:54px;border-radius:8px;background:var(--track) center/cover;display:flex;align-items:center;justify-content:center;color:var(--ink2);flex:none}
+.label{font-weight:600;margin:30px 0 10px}
+.pills{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.pill{height:38px;padding:0 18px;border-radius:19px;border:1px solid var(--line2);background:var(--card);font-size:14.5px;display:inline-flex;align-items:center;gap:6px;transition:background .15s,border-color .15s}
+.pill:hover{border-color:var(--green)}
+.pill[aria-pressed=true]{background:var(--green);border-color:var(--green);color:var(--on)}
+.pill svg{width:15px;height:15px}
+.link{color:var(--tint-ink);font-size:13.5px;border-radius:4px}
+.link:hover{text-decoration:underline;text-underline-offset:3px}
+.field{width:100%;background:var(--card);border:1px solid var(--line2);border-radius:10px;padding:10px 12px;user-select:text;outline-offset:0}
+.field:focus{outline:2px solid var(--green);border-color:transparent}
+textarea.field{height:128px;resize:vertical;line-height:1.75;font-size:14px;display:block}
+.note{display:flex;gap:10px;align-items:flex-start;border-radius:12px;padding:11px 14px;font-size:14px;background:var(--warn);color:var(--warn-ink)}
+.note svg{margin-top:2px}
+.note.bad{background:var(--bad);color:var(--bad-ink)}
+.pct{font-size:44px;line-height:1;font-weight:600;letter-spacing:-.01em}
+.track{height:8px;border-radius:4px;background:var(--track);overflow:hidden;margin:22px 0 16px}
+.track i{display:block;height:100%;width:0;border-radius:4px;background:var(--green);transition:width .5s ease-out}
+.steps{display:flex;gap:22px;flex-wrap:wrap;font-size:13.5px;color:var(--ink2)}
+.steps span{display:inline-flex;align-items:center;gap:6px}
+.steps svg{width:15px;height:15px}
+.steps .now{color:var(--ink);font-weight:600}
+.steps .ok{color:var(--tint-ink)}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--line2)}
+.now .dot{background:var(--green);animation:pulse 1.4s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.35}}
+.feed{margin-top:24px;height:calc(100vh - 372px);min-height:190px;overflow-y:auto;padding:16px 20px;user-select:text;scroll-behavior:smooth}
+.feed p{display:flex;gap:16px;padding:6px 0;line-height:1.75;animation:in .25s ease-out}
+.feed time{color:var(--ink2);font-size:12.5px;line-height:26px;flex:none;font-variant-numeric:tabular-nums}
+.feed .wait{color:var(--ink2);display:block}
+.seal{width:44px;height:44px;border-radius:50%;background:var(--tint);color:var(--tint-ink);display:flex;align-items:center;justify-content:center;flex:none}
+.seal.bad{background:var(--bad);color:var(--bad-ink)}
+.seal svg{width:22px;height:22px;stroke-width:2}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.flags{margin-top:14px;border-top:1px solid var(--line);padding-top:12px;font-size:13.5px;color:var(--ink2)}
+.flags li{margin:2px 0}
+.flags ul{margin:4px 0 0;padding-left:18px}
+.set{display:flex;align-items:center;justify-content:space-between;gap:24px;padding:16px 0;border-bottom:1px solid var(--line)}
+.set:last-child{border:0}
+.switch{width:44px;height:26px;border-radius:13px;background:var(--line2);position:relative;transition:background .15s;flex:none}
+.switch::after{content:"";position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:transform .15s}
+.switch[aria-checked=true]{background:var(--green)}
+.switch[aria-checked=true]::after{transform:translateX(18px)}
+.empty{text-align:center;color:var(--ink2);padding:80px 0}
+.day{font-size:13px;color:var(--ink2);margin:26px 0 8px}
+.gone{opacity:.62}
+.veil{position:fixed;inset:0;background:var(--veil);display:flex;align-items:center;justify-content:center;animation:fade .15s}
+@keyframes fade{from{opacity:0}}
+.dialog{background:var(--card);border-radius:16px;padding:24px;width:380px;max-width:calc(100vw - 48px)}
+.dialog h2{font-size:18px;margin:0 0 6px;font-weight:600}
+.dialog .acts{justify-content:flex-end;margin-top:22px}
+#tip{position:fixed;left:50%;bottom:92px;transform:translate(-50%,8px);background:var(--ink);color:var(--bg);font-size:14px;padding:9px 16px;border-radius:10px;opacity:0;pointer-events:none;transition:.2s}
+#tip.on{opacity:1;transform:translate(-50%,0)}
+::-webkit-scrollbar{width:10px}
+::-webkit-scrollbar-thumb{background:var(--line2);border-radius:5px;border:3px solid transparent;background-clip:padding-box}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header><div id="left"></div><nav class="nav" id="nav"></nav></header>
+<main id="main"></main>
+<footer id="foot" hidden></footer>
+<div id="tip" role="status"></div>
+<script>
+"use strict";
+const ICON={
+ film:'<rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M10 9.2v5.6l4.6-2.8z"/>',
+ plus:'<path d="M12 5v14M5 12h14"/>', x:'<path d="M6 6l12 12M18 6L6 18"/>', check:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+ clock:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>', back:'<path d="M19 12H5M11 6l-6 6 6 6"/>',
+ gear:'<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>',
+ folder:'<path d="M3.5 7.5a2 2 0 0 1 2-2H9l2 2.5h7.500a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z"/>',
+ copy:'<rect x="8.500" y="8.500" width="11" height="11" rx="2"/><path d="M15.500 8.500v-2a2 2 0 0 0-2-2h-7a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h2"/>',
+ doc:'<path d="M6 3.500h8l4.500 4.500v12.500H6z"/><path d="M14 3.500V8h4.500M9 12.500h6M9 16h6"/>',
+ play:'<path d="M7.500 5v14l11-7z"/>', alert:'<path d="M12 4.500L21 19.500H3z"/><path d="M12 10.500v4M12 17v.01"/>',
+ sound:'<path d="M5 10v4M9 7v10M13 4.500v15M17 8.500v7M21 11v2"/>', plug:'<path d="M13 3L5.500 13.500H12L11 21l7.500-10.500H12z"/>'
+};
+const $=id=>document.getElementById(id);
+function icon(n){const s=document.createElementNS("http://www.w3.org/2000/svg","svg");s.setAttribute("viewBox","0 0 24 24");s.setAttribute("aria-hidden","true");s.innerHTML=ICON[n];return s}
+function h(tag,attr,...kids){
+  const e=document.createElement(tag);
+  for(const[k,v]of Object.entries(attr||{})){
+    if(v==null||v===false)continue;
+    if(k.startsWith("on"))e[k]=v; else if(k==="style")Object.assign(e.style,v); else e.setAttribute(k,v===true?"":v);
+  }
+  for(const c of kids.flat()){if(c==null||c===false)continue;e.append(c.nodeType?c:document.createTextNode(c))}
+  return e;
+}
+const btn=(text,ic,fn,cls="")=>h("button",{class:"btn "+cls,onclick:fn},ic&&icon(ic),text);
+const basename=p=>p.split(/[\\/]/).pop();
+const WARM=25, STEPS=["读取声音","查找讲话的部分","识别文字","对齐时间","生成文件"];
+
+const App={
+  s:null, view:"home", files:[], info:{}, job:null, results:[], showTerms:false, adding:false,
+
+  async init(){
+    this.s=await pywebview.api.state();
+    if(!(this.s.course in this.s.terms))this.s.course=Object.keys(this.s.terms)[0];
+    this.add(this.s.files);
+    this.draw();
+    setInterval(async()=>{const b=await pywebview.api.battery();if(b!==this.s.battery){this.s.battery=b;if(this.view==="home"&&!this.adding&&!this.showTerms)this.draw()}},20000);
+  },
+  save(){clearTimeout(this._t);this._t=setTimeout(()=>pywebview.api.save(this.config()),300)},
+  config(){const{course,terms,language,srt,math,notify}=this.s;return{course,terms,language,srt,math,notify}},
+
+  span(sec){const m=Math.round(sec/60);if(sec<60)return Math.round(sec)+" 秒";return m<60?m+" 分钟":Math.floor(m/60)+" 小时"+(m%60?" "+m%60+" 分":"")},
+  left(sec){return sec<50?"不到 1 分钟":"约剩 "+this.span(Math.ceil(sec/60)*60)},
+  guess(d){const u=this.s.history.filter(x=>x.duration>600&&x.seconds>.02*x.duration).slice(0,5).map(x=>x.seconds/x.duration).sort((a,b)=>a-b);
+    const r=u.length?u[u.length>>1]:.065;return WARM+d*Math.min(r,.15)*(this.s.battery&&!u.length?1.8:1)},
+
+  tip(t){if(!t)return;$("tip").textContent=t;$("tip").classList.add("on");clearTimeout(this._tip);this._tip=setTimeout(()=>{$("tip").classList.remove("on");this._tip=setTimeout(()=>$("tip").textContent="",300)},2600)},
+  ask(title,text,yes,fn,bad){
+    const close=()=>{v.remove();document.removeEventListener("keydown",key)},key=e=>{if(e.key==="Escape")close()};
+    const v=h("div",{class:"veil",onclick:e=>{if(e.target===v)close()}},h("div",{class:"dialog",role:"alertdialog","aria-label":title},
+      h("h2",{},title),h("p",{class:"sub"},text),h("div",{class:"acts"},btn("取消","",close),btn(yes,"",()=>{close();fn()},bad?"bad":"main"))));
+    document.body.append(v);document.addEventListener("keydown",key);v.querySelector(".btn").focus();
+  },
+
+  async add(paths){
+    for(const p of paths||[]){
+      if(this.files.includes(p))continue;
+      this.files.push(p);
+      pywebview.api.probe(p).then(i=>{this.info[p]=i;if(this.view==="home")this.draw()});
+    }
+    if(this.view==="home"&&this.s)this.draw();
+  },
+  async go(v){if(v==="history")this.s.history=await pywebview.api.history();this.view=v;this.draw();$("main").scrollTop=0},
+
+  draw(){
+    const nav=$("nav"),left=$("left");nav.replaceChildren();left.replaceChildren();$("foot").hidden=true;$("foot").replaceChildren();
+    const side=this.view==="history"||this.view==="settings";
+    if(side)left.append(h("button",{class:"ghost",onclick:()=>this.go(this.job?"run":this.results.length?"done":"home")},icon("back"),"返回"));
+    for(const[v,t,i]of[["history","历史","clock"],["settings","设置","gear"]])
+      nav.append(h("button",{class:"ghost","aria-current":this.view===v,onclick:()=>this.go(v)},icon(i),t));
+    const same=this._drawn===this.view,p=this[this.view]();
+    if(same)p.style.animation="none";
+    this._drawn=this.view;
+    $("main").replaceChildren(p);
+  },
+  foot(...k){$("foot").hidden=false;$("foot").replaceChildren(h("div",{},...k))},
+  thumb(p){const i=this.info[p],t=h("div",{class:"thumb"});if(i&&i.thumb)t.style.backgroundImage=`url(${i.thumb})`;else t.append(icon(i&&!i.error&&i.duration?"sound":"film"));return t},
+
+  home(){
+    const s=this.s,n=this.files.length,pick=async()=>this.add(await pywebview.api.pick());
+    const page=h("div",{class:"page"},h("h1",{},n?"准备转写":"今天转哪节课？"));
+    if(!n)page.append(h("button",{class:"drop",onclick:pick},icon("film"),h("b",{},"把视频拖到这里"),h("span",{class:"sub"},"或点击选择，可以一次放多个")));
+    else{
+      page.append(h("div",{class:"list"},this.files.map(p=>{
+        const i=this.info[p];
+        return h("div",{class:"card row"},this.thumb(p),h("div",{class:"grow"},h("p",{class:"name",title:p},basename(p)),
+          h("p",{class:"sub",style:i&&i.error?{color:"var(--bad-ink)"}:null},!i?"正在读取…":i.error||`时长 ${this.span(i.duration)}，预计 ${this.span(Math.max(60,this.guess(i.duration)))}转完`)),
+          h("button",{class:"icon","aria-label":"移除 "+basename(p),title:"移除",onclick:()=>{this.files=this.files.filter(x=>x!==p);this.draw()}},icon("x")));
+      }),h("button",{class:"drop small",style:{marginTop:0},onclick:pick},icon("plus"),h("b",{},"再添加视频，也可以直接拖进来"))));
+    }
+    page.append(h("p",{class:"label",id:"lc"},"这是什么课"));
+    const pills=h("div",{class:"pills",role:"group","aria-labelledby":"lc"});
+    for(const c of Object.keys(s.terms))pills.append(h("button",{class:"pill","aria-pressed":String(c===s.course),onclick:()=>{s.course=c;this.adding=false;this.save();this.draw()}},c));
+    if(this.adding){
+      const f=h("input",{class:"field",style:{width:"180px",height:"38px"},placeholder:"课程名","aria-label":"课程名",maxlength:20});
+      const ok=()=>{const c=f.value.trim();if(!c){f.focus();return}if(!(c in s.terms))s.terms[c]="";s.course=c;this.adding=false;this.showTerms=true;this.save();this.draw();const t=document.querySelector("textarea");if(t)t.focus()};
+      f.onkeydown=e=>{if(e.key==="Enter")ok();if(e.key==="Escape"){this.adding=false;this.draw()}};
+      pills.append(f,btn("添加","",ok));setTimeout(()=>f.focus());
+    }else pills.append(h("button",{class:"pill",onclick:()=>{this.adding=true;this.draw()}},icon("plus"),"其他课"));
+    page.append(pills);
+    const t=s.terms[s.course]||"",count=t.split(/[、，,;；\n]+/).filter(x=>x.trim()).length;
+    page.append(h("div",{class:"row",style:{marginTop:"12px",gap:"12px"}},h("span",{class:"sub"},count?`已带 ${count} 个术语，能减少错字`:"还没有术语，写上常用的专业词能减少错字"),
+      h("button",{class:"link","aria-expanded":String(this.showTerms),onclick:()=>{this.showTerms=!this.showTerms;this.draw()}},this.showTerms?"收起":count?"查看和修改":"添加术语")));
+    if(this.showTerms){
+      const a=h("textarea",{class:"field","aria-label":"术语",placeholder:"例如：矩阵、行列式、特征值",oninput:()=>{s.terms[s.course]=a.value.trim();this.save()}});a.value=t;
+      const preset=s.presets[s.course];
+      page.append(h("div",{style:{marginTop:"10px"}},a,h("div",{class:"row",style:{marginTop:"8px",justifyContent:"space-between"}},h("span",{class:"sub"},"用顿号隔开，改完自动保存"),
+        preset!=null?h("button",{class:"link",onclick:()=>{s.terms[s.course]=preset;this.save();this.draw()}},"恢复默认")
+          :h("button",{class:"link",onclick:()=>this.ask(`删除“${s.course}”？`,"这门课的术语会一起删除，转好的文字稿不受影响。","删除",()=>{delete s.terms[s.course];s.course=Object.keys(s.terms)[0];this.showTerms=false;this.save();this.draw()},true)},"删除这门课"))));
+    }
+    if(s.battery&&n)page.append(h("div",{class:"note",style:{marginTop:"24px"}},icon("plug"),"现在用的是电池，转写会慢将近一倍，建议插上电源。"));
+    const good=this.files.filter(p=>!(this.info[p]&&this.info[p].error));
+    if(n)this.foot(h("span",{class:"sub"},`生成 Word 文字稿${s.srt?"和字幕":""}，保存在视频旁边`),
+      btn(good.length>1?`开始转写 ${good.length} 个视频`:"开始转写","",()=>good.length?this.start(good):this.tip("请先添加能打开的视频"),"main big"));
+    return page;
+  },
+
+  async start(files){
+    this.job={files,i:1,frac:0,elapsed:0,stage:STEPS[0],feed:[],t0:Date.now()};this.results=[];this.go("run");
+    const e=await pywebview.api.start(files,this.config());
+    if(e){this.job=null;this.go("home");this.tip(e)}
+  },
+  remain(){
+    const r=this.job,d=p=>this.guess((this.info[p]||{}).duration||3600);
+    const w=Math.min(1,Math.max(0,(r.frac-.12)/.35)),own=r.frac>.02?r.elapsed/r.frac*(1-r.frac):0;
+    return (1-r.frac)*d(r.files[r.i-1])*(1-w)+w*own+r.files.slice(r.i).reduce((a,p)=>a+d(p),0);
+  },
+  on(m){
+    const r=this.job;
+    if(m.type==="dropped"){document.body.classList.remove("over");if(this.view==="home"||this.view==="done"&&!r){if(this.view==="done"){this.results=[];this.files=[];this.view="home"}this.add(m.files);if(!m.files.length)this.tip("没有找到能用的文件")}else if(r)this.tip("转写完再添加吧");return}
+    if(m.type==="ask_close"){this.ask("还在转写，要退出吗？","已识别的部分会保留，下次用同样的设置会接着做。","停止并退出",()=>pywebview.api.quit(),true);return}
+    if(!r)return;
+    if(m.type==="progress"){
+      if(m.file!==r.i){r.feed=[];r.i=m.file;r.last=0;if(this.view==="run"){Object.assign(r,{frac:m.frac,elapsed:m.elapsed,stage:m.stage});this.draw();return}}
+      Object.assign(r,{frac:Math.max(m.frac,r.last||0),elapsed:m.elapsed,stage:m.stage});r.last=r.frac;this.tick();
+    }else if(m.type==="text"){r.feed.push(m);if(r.feed.length>400)r.feed.shift();this.feedAdd(m)}
+    else if(m.type==="done"){this.results.push({ok:true,...m.entry});this.s.history.unshift(m.entry)}
+    else if(m.type==="error")this.results.push({ok:false,name:m.name,message:m.message,video:r.files[m.file-1]});
+    else if(m.type==="exit"){
+      this.job=null;
+      const rest=(m.left||[]).map(i=>r.files[i-1]);
+      rest.forEach((p,k)=>this.results.push({ok:false,crash:!k,name:basename(p),video:p,rest:!k&&rest.length>1?rest:null,
+        message:k?"还没轮到它，转写程序就意外退出了。":"转写程序意外退出了。再试一次通常会从断开的地方接着做。"}));
+      if(m.stopped&&!this.results.length){if(["run"].includes(this.view))this.go("home");this.tip("已停止，再次开始会接着做")}
+      else{if(this.view==="run")this.go("done");else this.tip(this.results.some(x=>!x.ok)?"有视频没有转成":"转写完成")}
+    }
+  },
+  tick(){
+    const r=this.job;if(!r||this.view!=="run"||!$("pct"))return;
+    $("pct").textContent=Math.floor(r.frac*100)+"%";$("bar").style.width=r.frac*100+"%";$("eta").textContent=r.elapsed?this.left(this.remain()):"正在启动…";
+    const k=STEPS.indexOf(r.stage);
+    $("steps").replaceChildren(...STEPS.map((t,i)=>h("span",{class:i<k?"ok":i===k?"now":""},i<k?icon("check"):h("i",{class:"dot"}),t)));
+  },
+  line(m){return h("p",{},h("time",{},m.t),h("span",{},m.text))},
+  feedAdd(m){const f=$("feed");if(!f)return;const end=f.scrollHeight-f.scrollTop-f.clientHeight<80;const w=f.querySelector(".wait");if(w)w.remove();f.append(this.line(m));while(f.children.length>400)f.firstChild.remove();if(end)f.scrollTop=f.scrollHeight},
+
+  done(){
+    const ok=this.results.filter(r=>r.ok),bad=this.results.filter(r=>!r.ok);
+    const title=!bad.length?"转写完成":ok.length?`${ok.length} 个完成，${bad.length} 个没有转成`:"没有转成";
+    const page=h("div",{class:"page"},h("div",{class:"row"},h("div",{class:"seal"+(ok.length?"":" bad")},icon(ok.length?"check":"alert")),h("h1",{},title)),
+      h("div",{class:"list"},this.results.map(r=>r.ok?this.result(r):h("div",{class:"card"},h("p",{class:"name"},r.name),h("p",{style:{color:"var(--bad-ink)",fontSize:"14px"}},r.message),
+        h("div",{class:"acts"},r.rest&&btn(`接着转剩下的 ${r.rest.length} 个`,"",()=>this.start(r.rest)),btn("再试一次","",()=>this.start([r.video])),r.crash&&btn("查看日志","doc",async()=>this.tip(await pywebview.api.open_log())))))));
+    this.foot(h("span",{class:"sub"},ok.length?"文件都保存在视频旁边，历史里也能找到":""),btn("再转一个","",()=>{this.results=[];this.files=[];this.go("home")}));
+    return page;
+  },
+  async do(name,path,okText){const e=await pywebview.api[name](path);this.tip(e||okText)},
+  result(r,compact){
+    const rate=`${this.span(r.duration)}的课，${r.chars>=1e4?(r.chars/1e4).toFixed(1)+" 万":r.chars}字`;
+    const f=r.flags||[];
+    return h("div",{class:"card"},h("div",{class:"row"},!compact&&this.thumb(r.video),h("div",{class:"grow"},h("p",{class:"name",title:r.docx},r.name),
+        h("p",{class:"sub"},compact?[r.course,rate].filter(Boolean).join("，"):`${rate}，用时 ${this.span(r.seconds)}`)),
+        compact&&h("button",{class:"icon",title:"从历史里移除，不会删除文件","aria-label":"从历史里移除 "+r.name,onclick:()=>this.ask("从历史里移除？","只移除这条记录，视频和文字稿都不会删除。","移除",async()=>{this.s.history=await pywebview.api.forget(r.id);this.draw()})},icon("x"))),
+      r.exists===false?h("p",{class:"sub",style:{marginTop:"10px"}},"文字稿不在原来的位置了，可能已经移动或删除"):
+      h("div",{class:"acts"},btn("打开文字稿","doc",()=>this.do("open",r.docx),compact?"":"main"),btn("播放视频","play",()=>this.do("open",r.video)),
+        btn("复制全文","copy",()=>this.do("copy",r.docx,"已复制全文")),btn("打开文件夹","folder",()=>this.do("reveal",r.docx))),
+      !compact&&f.length>0&&h("div",{class:"flags"},`建议核对 ${f.length} 处，文字稿里已标黄`,h("ul",{},f.slice(0,8).map(x=>h("li",{class:"num"},`${x.t}　${x.why}`)),f.length>8&&h("li",{},`还有 ${f.length-8} 处`))));
+  },
+
+  history(){
+    const page=h("div",{class:"page"},h("h1",{},"历史"));
+    if(!this.s.history.length){page.append(h("div",{class:"empty"},"转好的视频会出现在这里"));return page}
+    let day="";const today=new Date().toDateString();
+    for(const r of this.s.history){
+      const d=new Date(r.date),k=d.toDateString()===today?"今天":`${d.getFullYear()} 年 ${d.getMonth()+1} 月 ${d.getDate()} 日`;
+      if(k!==day){day=k;page.append(h("p",{class:"day"},k))}
+      const c=this.result(r,true);c.style.marginBottom="10px";if(r.exists===false)c.classList.add("gone");page.append(c);
+    }
+    return page;
+  },
+
+  toggle(key,title,text){
+    const b=h("button",{class:"switch",role:"switch","aria-checked":String(!!this.s[key]),"aria-label":title,onclick:()=>{this.s[key]=!this.s[key];b.setAttribute("aria-checked",String(this.s[key]));this.save()}});
+    return h("div",{class:"set"},h("div",{},h("p",{},title),h("p",{class:"sub"},text)),b);
+  }
+};
+Object.assign(App,{settings(){
+  const s=this.s,g=h("div",{class:"pills"},s.languages.map(l=>h("button",{class:"pill","aria-pressed":String(l===s.language),onclick:()=>{s.language=l;this.save();this.draw()}},l)));
+  return h("div",{class:"page"},h("h1",{},"设置"),h("div",{class:"card",style:{marginTop:"20px",padding:"4px 20px"}},
+    h("div",{class:"set",style:{display:"block"}},h("p",{},"老师讲课用的语言"),h("div",{style:{marginTop:"10px"}},g)),
+    this.toggle("srt","同时生成字幕","和视频同名，多数播放器会自动加载"),
+    this.toggle("math","用符号写数学","把读出来的“西塔”“派”写成 θ、π，只对数学和物理类课程有效"),
+    this.toggle("notify","完成后提醒我","窗口不在最前面时，弹出系统通知")));
+},run(){
+  const r=this.job,p=r.files[r.i-1],many=r.files.length>1;
+  const feed=h("div",{class:"card feed",id:"feed",tabindex:0,"aria-label":"刚识别出的文字"},r.feed.length?r.feed.map(m=>this.line(m)):h("p",{class:"wait"},"识别出的文字会显示在这里"));
+  const page=h("div",{class:"page"},h("div",{class:"row"},this.thumb(p),h("div",{class:"grow"},h("p",{class:"name",title:p},basename(p)),h("p",{class:"sub"},this.s.course+(many?`，第 ${r.i} 个，共 ${r.files.length} 个`:""))),
+      h("div",{style:{textAlign:"right"}},h("p",{class:"pct num",id:"pct"},"0%"),h("p",{class:"sub",id:"eta",style:{marginTop:"6px"}},"正在启动…"))),
+    h("div",{class:"track",role:"progressbar","aria-label":"转写进度"},h("i",{id:"bar"})),h("div",{class:"steps",id:"steps"}),feed);
+  this.foot(h("span",{class:"sub"},this.s.notify?"可以最小化去做别的事，完成后会提醒你":"可以最小化去做别的事"),
+    btn("停止","",()=>this.ask("要停止吗？","已识别的部分会保留，下次用同样的设置会接着做。","停止",()=>pywebview.api.stop(),true)));
+  setTimeout(()=>{this.tick();feed.style.scrollBehavior="auto";feed.scrollTop=feed.scrollHeight;feed.style.scrollBehavior=""});
+  return page;
+}});
+for(const t of["dragenter","dragover"])document.addEventListener(t,e=>{e.preventDefault();document.body.classList.add("over")});
+document.addEventListener("dragleave",e=>{if(!e.relatedTarget)document.body.classList.remove("over")});
+document.addEventListener("drop",e=>{e.preventDefault();document.body.classList.remove("over")});
+document.addEventListener("contextmenu",e=>{if(!e.target.closest(".field,.feed"))e.preventDefault()});
+const dark=matchMedia("(prefers-color-scheme:dark)");
+window.addEventListener("pywebviewready",()=>{App.init();pywebview.api.theme(dark.matches);dark.addEventListener("change",()=>setTimeout(()=>pywebview.api.theme(dark.matches),300))});
+</script>
+</body>
+</html>
