@@ -52,4 +52,5 @@ powershell -ExecutionPolicy Bypass -File _setup\installer\build.ps1 -Program D:\
 语音识别和时间对齐用的是 [Qwen3-ASR](https://huggingface.co/Qwen/Qwen3-ASR-1.7B) 和 [Qwen3-ForcedAligner](https://huggingface.co/Qwen/Qwen3-ForcedAligner-0.6B)（Apache 2.0），另外用到了 PyTorch、Silero VAD、PyAV、python-docx、pywebview 等开源项目。
 
 ## 许可证
- [MIT 许可证](LICENSE)，可自由使用、修改和分发，但需保留版权声明。上面列出的模型和开源项目各自遵循自己的许可证。
+
+本项目的代码采用 [MIT 许可证](LICENSE)，可自由使用、修改和分发，但需保留版权声明。上面列出的模型和开源项目各自遵循自己的许可证。
